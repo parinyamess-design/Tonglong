@@ -23,7 +23,8 @@ const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.�
 const bk=new Date(Date.now()+7*3600e3);
 const at=bk.getUTCDate()+' '+TH[bk.getUTCMonth()]+' '+String(bk.getUTCFullYear()+543).slice(-2)+' '+String(bk.getUTCHours()).padStart(2,'0')+':'+String(bk.getUTCMinutes()).padStart(2,'0')+' น.';
 const calls={};rows('calls.txt').filter(r=>r.data.m===M).forEach(r=>{calls[r.id]=r.data});
-const snap={M,at,set,calls,meta:one('meta.txt')||{},sig:one('sig.txt'),students:coll('students'),exams:coll('exams'),events:coll('events'),expenses:coll('expenses').map(({tin,addr,...x})=>x),payees:[]};
+const others=rows('others.txt').map(r=>({id:r.id,...r.data}));
+const snap={M,at,set,calls,others,meta:one('meta.txt')||{},sig:one('sig.txt'),students:coll('students'),exams:coll('exams'),events:coll('events'),expenses:coll('expenses').map(({tin,addr,...x})=>x),payees:[]};
 const lock=await lockSnap(snap,users);
 const page='<!DOCTYPE html>\n<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>สถาบันกวดวิชาสอนศิษย์</title>'
  +'<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">'+css+'</head><body>'
