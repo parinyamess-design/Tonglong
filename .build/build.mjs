@@ -30,6 +30,8 @@ const page='<!DOCTYPE html>\n<html lang="th"><head><meta charset="utf-8"><meta n
  +header+'<main id="main" aria-live="polite"><p class="note">กำลังโหลด…</p></main><div id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div><div id="toast" role="status"></div>'
  +'<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>'
  +'<script>'+stub+'window.LOCK='+JSON.stringify(lock)+';</script><script type="text/plain" id="appsrc">'+js.replace(/<\/script/gi,'<\\/script')+'</script><script>'+UNLOCK_JS+'</script></body></html>';
+const leak=snap.students.map(x=>x.name).filter(n=>n&&n.length>4).find(n=>page.includes(n));
+if(leak!==undefined||!page.includes('window.LOCK=')||page.length<100000)throw new Error('safety check failed: output not locked');
 fs.writeFileSync(out,page);
 const sum=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0);
-console.log(JSON.stringify({month:M,at,users:users.length,students:snap.students.length,exams:snap.exams.length,events:snap.events.length,expenses:snap.expenses.length,bytes:page.length}));
+console.log(JSON.stringify({ok:true,month:M,at,users:users.length,students:snap.students.length,exams:snap.exams.length,events:snap.events.length,expenses:snap.expenses.length,bytes:page.length}));
