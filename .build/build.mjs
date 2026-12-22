@@ -28,7 +28,7 @@ const ALL={};for(const m of months)ALL[m]=monthData(m);
 const snap={M,at,...ALL[M],others,meta:one('meta.txt')||{},sig:one('sig.txt'),payees:[],ALL};
 const lock=await lockSnap(snap,users);
 const SHIM=String.raw`
-;if(window.SNAP&&SNAP.ALL){S.months=Object.keys(SNAP.ALL).sort();subMonth=function(){var d=SNAP.ALL[M]||{};Object.assign(S,{set:d.set||{},calls:d.calls||{},students:d.students||[],exams:d.exams||[],events:d.events||[],expenses:d.expenses||[]});loaded={payees:1,set:1,students:1,exams:1,events:1,expenses:1};setSync('· ข้อมูล ณ '+SNAP.at+' · เดือน'+mLabel(M))};subMonth();fillMonths();render()}
+;if(window.SNAP&&SNAP.ALL){S.months=Object.keys(SNAP.ALL).sort();subMonth=function(){var d=SNAP.ALL[M]||{};Object.assign(S,{set:d.set||{},calls:d.calls||{},students:d.students||[],exams:d.exams||[],events:d.events||[],expenses:d.expenses||[]});loaded={payees:1,set:1,students:1,exams:1,events:1,expenses:1};typeof loadPrev==='function'&&loadPrev();setSync('· ข้อมูล ณ '+SNAP.at+' · เดือน'+mLabel(M))};subMonth();fillMonths();render()}
 `;
 const ANCH='hot?.ready?hot.ready(start):start(hot?.data??{});';
 if(js.split(ANCH).length!==2)throw new Error('template changed: month picker anchor not found');
