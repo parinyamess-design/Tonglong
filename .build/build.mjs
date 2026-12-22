@@ -15,24 +15,31 @@ const stub=JSON.parse('"'+js.match(/const stub="((?:[^"\\]|\\.)*)";/)[1]+'"');
 const months=rows('months.txt').map(r=>r.id).sort();
 if(!months.length)throw new Error('no months');
 const M=months[months.length-1];
-const set=(rows('months.txt').find(r=>r.id===M)||{}).data||{};
-const coll=c=>rows(c+'.txt').filter(r=>r.data.m===M).map(r=>({id:r.id,...r.data}));
 const priv=one('priv.txt')||{};const users=(priv.users||[]).filter(u=>u.user&&u.pass);
 if(!users.length)throw new Error('no teacher users in priv/main');
 const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const bk=new Date(Date.now()+7*3600e3);
 const at=bk.getUTCDate()+' '+TH[bk.getUTCMonth()]+' '+String(bk.getUTCFullYear()+543).slice(-2)+' '+String(bk.getUTCHours()).padStart(2,'0')+':'+String(bk.getUTCMinutes()).padStart(2,'0')+' น.';
-const calls={};rows('calls.txt').filter(r=>r.data.m===M).forEach(r=>{calls[r.id]=r.data});
+const R={};for(const c of ['students','exams','events','expenses','calls'])R[c]=rows(c+'.txt');
 const others=rows('others.txt').map(r=>({id:r.id,...r.data}));
-const snap={M,at,set,calls,others,meta:one('meta.txt')||{},sig:one('sig.txt'),students:coll('students'),exams:coll('exams'),events:coll('events'),expenses:coll('expenses').map(({tin,addr,...x})=>x),payees:[]};
+const monthData=m=>{const coll=c=>R[c].filter(r=>r.data.m===m).map(r=>({id:r.id,...r.data}));const calls={};R.calls.filter(r=>r.data.m===m).forEach(r=>{calls[r.id]=r.data});
+ return {set:(rows('months.txt').find(r=>r.id===m)||{}).data||{},calls,students:coll('students'),exams:coll('exams'),events:coll('events'),expenses:coll('expenses').map(({tin,addr,...x})=>x)}};
+const ALL={};for(const m of months)ALL[m]=monthData(m);
+const snap={M,at,...ALL[M],others,meta:one('meta.txt')||{},sig:one('sig.txt'),payees:[],ALL};
 const lock=await lockSnap(snap,users);
+const SHIM=String.raw`
+;if(window.SNAP&&SNAP.ALL){S.months=Object.keys(SNAP.ALL).sort();subMonth=function(){var d=SNAP.ALL[M]||{};Object.assign(S,{set:d.set||{},calls:d.calls||{},students:d.students||[],exams:d.exams||[],events:d.events||[],expenses:d.expenses||[]});loaded={payees:1,set:1,students:1,exams:1,events:1,expenses:1};setSync('· ข้อมูล ณ '+SNAP.at+' · เดือน'+mLabel(M))};subMonth();fillMonths();render()}
+`;
+const ANCH='hot?.ready?hot.ready(start):start(hot?.data??{});';
+if(js.split(ANCH).length!==2)throw new Error('template changed: month picker anchor not found');
+const js2=js.replace(ANCH,ANCH+SHIM);
 const page='<!DOCTYPE html>\n<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>สถาบันกวดวิชาสอนศิษย์</title>'
  +'<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">'+css+'</head><body>'
  +header+'<main id="main" aria-live="polite"><p class="note">กำลังโหลด…</p></main><div id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div><div id="toast" role="status"></div>'
  +'<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>'
- +'<script>'+stub+'window.LOCK='+JSON.stringify(lock)+';</script><script type="text/plain" id="appsrc">'+js.replace(/<\/script/gi,'<\\/script')+'</script><script>'+UNLOCK_JS+'</script></body></html>';
-const leak=snap.students.map(x=>x.name).filter(n=>n&&n.length>4).find(n=>page.includes(n));
+ +'<script>'+stub+'window.LOCK='+JSON.stringify(lock)+';</script><script type="text/plain" id="appsrc">'+js2.replace(/<\/script/gi,'<\\/script')+'</script><script>'+UNLOCK_JS+'</script></body></html>';
+const leak=Object.values(ALL).flatMap(d=>d.students).map(x=>x.name).filter(n=>n&&n.length>4).find(n=>page.includes(n));
 if(leak!==undefined||!page.includes('window.LOCK=')||page.length<100000)throw new Error('safety check failed: output not locked');
 fs.writeFileSync(out,page);
 const sum=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0);
-console.log(JSON.stringify({ok:true,month:M,at,users:users.length,students:snap.students.length,exams:snap.exams.length,events:snap.events.length,expenses:snap.expenses.length,bytes:page.length}));
+console.log(JSON.stringify({ok:true,month:M,months:months.length,at,users:users.length,students:snap.students.length,exams:snap.exams.length,events:snap.events.length,expenses:snap.expenses.length,bytes:page.length}));
