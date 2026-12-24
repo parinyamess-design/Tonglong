@@ -38,7 +38,9 @@ const page='<!DOCTYPE html>\n<html lang="th"><head><meta charset="utf-8"><meta n
  +header+'<main id="main" aria-live="polite"><p class="note">กำลังโหลด…</p></main><div id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div><div id="toast" role="status"></div>'
  +'<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>'
  +'<script>'+stub+'window.LOCK='+JSON.stringify(lock)+';</script><script type="text/plain" id="appsrc">'+js2.replace(/<\/script/gi,'<\\/script')+'</script><script>'+UNLOCK_JS+'</script></body></html>';
-const leak=Object.values(ALL).flatMap(d=>d.students).map(x=>x.name).filter(n=>n&&n.length>4).find(n=>page.includes(n));
+// compare real names without the title prefix: a record holding only a title ("เด็กชาย") is not a name and matches app code
+const TITLE=/^\s*(เด็กชาย|เด็กหญิง|นางสาว|นาย|นาง|ด\.ช\.|ด\.ญ\.)\s*/;
+const leak=Object.values(ALL).flatMap(d=>d.students).flatMap(x=>{const f=String(x.name||'').trim(),n=f.replace(TITLE,'').trim();return !n?[]:n.length>4?[n]:f.length>4?[f]:[]}).find(n=>page.includes(n));
 if(leak!==undefined||!page.includes('window.LOCK=')||page.length<100000)throw new Error('safety check failed: output not locked');
 fs.writeFileSync(out,page);
 const sum=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0);
