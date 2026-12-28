@@ -20,10 +20,10 @@ if(!users.length)throw new Error('no teacher users in priv/main');
 const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const bk=new Date(Date.now()+7*3600e3);
 const at=bk.getUTCDate()+' '+TH[bk.getUTCMonth()]+' '+String(bk.getUTCFullYear()+543).slice(-2)+' '+String(bk.getUTCHours()).padStart(2,'0')+':'+String(bk.getUTCMinutes()).padStart(2,'0')+' น.';
-const R={};for(const c of ['students','exams','events','expenses','calls','payroll'])R[c]=rows(c+'.txt');
+const R={};for(const c of ['students','exams','events','expenses','calls','payroll','stmts'])R[c]=rows(c+'.txt');
 const others=rows('others.txt').map(r=>({id:r.id,...r.data}));
 const monthData=m=>{const coll=c=>R[c].filter(r=>r.data.m===m).map(r=>({id:r.id,...r.data}));const calls={};R.calls.filter(r=>r.data.m===m).forEach(r=>{calls[r.id]=r.data});
- return {set:(rows('months.txt').find(r=>r.id===m)||{}).data||{},calls,students:coll('students'),exams:coll('exams'),events:coll('events'),expenses:coll('expenses').map(({tin,addr,...x})=>x),payroll:coll('payroll').map(({tin,addr,acct,bank,expId,advDate,...x})=>x)}};
+ return {set:(rows('months.txt').find(r=>r.id===m)||{}).data||{},calls,students:coll('students'),exams:coll('exams'),events:coll('events'),expenses:coll('expenses').map(({tin,addr,...x})=>x),payroll:coll('payroll').map(({tin,addr,acct,bank,expId,advDate,...x})=>x),stmts:coll('stmts').filter(x=>/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x.img||'')).sort((a,b)=>a.p-b.p).map(({p,n,img})=>({p,n,img}))}};
 const ALL={};for(const m of months)ALL[m]=monthData(m);
 const snap={M,at,...ALL[M],others,meta:one('meta.txt')||{},sig:one('sig.txt'),payees:[],ALL};
 const lock=await lockSnap(snap,users);
@@ -44,4 +44,4 @@ const leak=Object.values(ALL).flatMap(d=>d.students).flatMap(x=>{const f=String(
 if(leak!==undefined||!page.includes('window.LOCK=')||page.length<100000)throw new Error('safety check failed: output not locked');
 fs.writeFileSync(out,page);
 const sum=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0);
-console.log(JSON.stringify({ok:true,month:M,months:months.length,at,users:users.length,students:snap.students.length,exams:snap.exams.length,events:snap.events.length,expenses:snap.expenses.length,bytes:page.length}));
+console.log(JSON.stringify({ok:true,month:M,months:months.length,at,users:users.length,students:snap.students.length,exams:snap.exams.length,events:snap.events.length,expenses:snap.expenses.length,stmts:Object.values(ALL).reduce((a,d)=>a+d.stmts.length,0),bytes:page.length}));
