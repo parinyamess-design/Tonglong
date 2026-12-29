@@ -44,7 +44,7 @@ for(const u of users){
     const a=R.length===1&&R[0].acct?(R[0].bank||'')+' '+mask(R[0].acct):'';
     M[m]={i,o,net:r2(net),bank:a.trim(),pay:T.payDay(),d};
   }
-  people[u.user]={u,data:{n:u.nick||'',f:lastM.name,p:lastM.pos||'',two:lastM.t==='40(2)',m:M,v:leaves.filter(v=>v.key===u.key).map(({m,kind,from,to,days,why,doc,docAt,pay})=>({m,kind,from,to,days,why,doc,docAt,pay})).sort((a,b)=>a.from<b.from?-1:1),sig}};
+  people[u.user]={u,data:{n:u.nick||'',f:lastM.name,p:lastM.pos||'',two:lastM.t==='40(2)',m:M,v:leaves.filter(v=>v.key===u.key).map(({m,kind,from,to,days,why,doc,docAt,pay,sub})=>({m,kind,from,to,days,why,doc,docAt,pay,sub})).sort((a,b)=>a.from<b.from?-1:1),sig}};
 }
 /* ---- lock ---- */
 const b64=u=>Buffer.from(u).toString('base64'),IT=300000,enc=new TextEncoder(),BOX={};
