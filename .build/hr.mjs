@@ -37,7 +37,7 @@ for(const u of users){
     T.setM(m);S.set=set;S.payroll=pay.filter(r=>r.m===m);S.expenses=exp;S.months=months.map(x=>x.id);
     const i=[],o=[],d=[],Y=await T.prYtd(R);let net=0;
     R.forEach((r,k)=>{const c=T.prCalc(r),two=r.t==='40(2)',h=T.prOtHrs(r);net+=c.pay;
-      const L=[[two?'ค่าสอน'+(num(r.days)&&num(r.rate)?' ('+fm(r.days)+' '+T.prU(r)+' × '+fm(r.rate)+')':''):k?r.pos||'เงินเดือน':'เงินเดือน',num(r.base)],['ค่าเดินทาง',num(r.travel)],['เบี้ยขยัน',num(r.dil)],['โบนัส',num(r.bonus)],['ค่าล่วงเวลา'+(h?' ('+fm(h)+' ชม.)':''),c.ot],[T.prXL(r,'ค่าคอมมิชชั่น / เงินเพิ่ม'),num(r.extra)]].filter(e=>e[1]);i.push(...L);
+      const L=[[two?'ค่าสอน'+(num(r.days)&&num(r.rate)?' ('+fm(r.days)+' '+T.prU(r)+' × '+fm(r.rate)+')':''):k?r.pos||'เงินเดือน':'เงินเดือน',num(r.base)],['ค่าเดินทาง',num(r.travel)],['เบี้ยขยัน',num(r.dil)],['โบนัส',num(r.bonus)],['ค่าล่วงเวลา'+(h?' ('+fm(h)+' ชม.)':''),c.ot],['ค่าวันลากิจที่ไม่ได้ใช้'+(num(r.kitD)?' ('+fm(r.kitD)+' วัน)':''),num(r.kit)],[T.prXL(r,'ค่าคอมมิชชั่น / เงินเพิ่ม'),num(r.extra)]].filter(e=>e[1]);i.push(...L);
       o.push(...[[two?'ภาษีหัก ณ ที่จ่าย 3%':'ภาษีหัก ณ ที่จ่าย',c.tax],['ประกันสังคม',c.sso],['เบิกเงินล่วงหน้า',c.adv]].filter(e=>e[1]));
       if(Math.abs(r2(L.reduce((a,e)=>a+e[1],0)-c.tax-c.sso-c.adv)-c.pay)>.005)throw new Error('a slip does not add up');
       d.push({t:'สลิปเงินเดือน'+(k?' ('+(r.pos||'ใบที่ '+(k+1))+')':''),p:[T.prSlipPage(r,Y[k])]});nSlip++;
