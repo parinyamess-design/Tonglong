@@ -25,7 +25,7 @@ if(!months.length||!pay.length)throw new Error('no months or payroll');
 T.setDb({collection:()=>({get:async()=>({docs:pay.map(d=>({data:()=>d}))})})});
 const core=n=>String(n||'').replace(/^(นางสาว|นาง|นาย)\s*/,'').replace(/\s+/g,''),fm=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:2}),digits=v=>String(v||'').replace(/\D/g,'');
 const mask=a=>{a=digits(a);return a.length===10?'xxx-x-x'+a.slice(5,9)+'-'+a[9]:a.length>4?'x'.repeat(a.length-4)+a.slice(-4):''};
-const vacOf=k=>{for(const y of Object.keys(priv.vac||{}).sort().reverse()){const v=priv.vac[y];if((v.who||[]).includes(k))return {y,n:v.n,x:v.x,days:v.days}}return undefined};
+const vacOf=k=>{for(const y of Object.keys(priv.vac||{}).sort().reverse()){const v=priv.vac[y];if((v.who||[]).includes(k))return {y,n:v.n,x:v.x,days:v.days,at:(v.at||{})[k],set:v.set}}return undefined};
 const people={};let nSlip=0,n50=0,skipped=0;
 for(const u of users){
   const mine=pay.filter(r=>core(r.name)===u.key).sort((a,b)=>a.m<b.m?-1:a.m>b.m?1:num(a.ord)-num(b.ord));
